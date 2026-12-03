@@ -7,6 +7,7 @@ import {
   type ServiceType,
 } from '@/store/appStore';
 import SpotifyModal from './SpotifyModal';
+import LastfmNoticeModal from './LastfmNoticeModal';
 import ServiceWheel from './ServiceWheel';
 import { trackEvent } from '@/core/analytics/posthog';
 import schemes from '@/core/config/schemes.json';
@@ -47,6 +48,7 @@ export default function WaveOptions({ onSubmit }: WaveOptionsProps) {
   const setRendererOption = useLastWaveStore((s) => s.setRendererOption);
 
   const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
+  const [lastfmNoticeOpen, setLastfmNoticeOpen] = useState(false);
   const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
   const serviceDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -163,6 +165,13 @@ export default function WaveOptions({ onSubmit }: WaveOptionsProps) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // last.fm API change broke last.fm fetching — block and inform the user
+    if ((useLastWaveStore.getState().dataSourceOptions.service ?? 'lastfm') === 'lastfm') {
+      setLastfmNoticeOpen(true);
+      trackEvent('lastfm_notice_shown');
+      return;
+    }
 
     // Read latest state from the store to avoid stale-closure issues
     // (e.g. when a date preset was just selected but React hasn't re-rendered yet)
@@ -415,6 +424,7 @@ export default function WaveOptions({ onSubmit }: WaveOptionsProps) {
         </button>
       </div>
       <SpotifyModal open={spotifyModalOpen} onClose={() => setSpotifyModalOpen(false)} />
+      <LastfmNoticeModal open={lastfmNoticeOpen} onClose={() => setLastfmNoticeOpen(false)} />
     </form>
   );
 }
