@@ -35,8 +35,22 @@ describe('WaveOptions', () => {
     expect(screen.getByDisplayValue('Week')).toBeInTheDocument();
   });
 
-  it('calls onSubmit when form is submitted', async () => {
+  it('shows the last.fm notice and blocks submit when service is last.fm', async () => {
     const user = userEvent.setup();
+    render(<WaveOptions onSubmit={mockOnSubmit} />);
+
+    await user.click(screen.getByRole('button', { name: /Generate/i }));
+
+    expect(mockOnSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('calls onSubmit when form is submitted with ListenBrainz', async () => {
+    const user = userEvent.setup();
+    useLastWaveStore.setState({ dataSourceOptions: { service: 'listenbrainz' } });
     render(<WaveOptions onSubmit={mockOnSubmit} />);
 
     await user.click(screen.getByRole('button', { name: /Generate/i }));
